@@ -5,47 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Romcom Cluster Finder</title>
 <style>
-:root{--bg:#fff7f9;--ink:#2b1d2a;--mute:#7a6577;--card:#fff;--line:#f0d9e2;--accent:#e0457b}
+:root{--bg:#F4EFE7;--blush:#FBE2EA;--mint:#BFE6D2;--pink:#F07CA5;--rose:#C2417A;--green:#3E8A73;--ink:#1F3D34;--mute:#5E7A70;--card:#fff;--line:#EBD3DB}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--blush) 0,var(--bg) 340px) no-repeat,var(--bg);color:var(--ink)}
 header{text-align:center;padding:48px 20px 20px}
-h1{margin:0 0 6px;font-size:clamp(28px,5vw,44px);letter-spacing:-.02em}
-h1 span{color:var(--accent)}
+h1{margin:0 0 6px;font-size:clamp(28px,5vw,44px);letter-spacing:-.02em;color:var(--ink)}
+h1 span{color:var(--rose)}
 .sub{color:var(--mute);max-width:620px;margin:0 auto}
 main{max-width:920px;margin:0 auto;padding:0 20px 60px}
 .search{position:relative;margin:24px auto 12px;max-width:620px}
-input{width:100%;padding:16px 20px;font-size:18px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;color:var(--ink)}
-input:focus{border-color:var(--accent)}
-.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;z-index:5;box-shadow:0 8px 24px #e0457b22;display:none}
+input{width:100%;padding:16px 20px;font-size:18px;border:2px solid var(--mint);border-radius:14px;background:#fff;outline:none;color:var(--ink)}
+input:focus{border-color:var(--pink);box-shadow:0 0 0 4px #F07CA533}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;z-index:5;box-shadow:0 8px 24px #3E8A7330;display:none}
 .sug button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:10px 16px;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
-.sug button:hover,.sug button.on{background:#fff0f5}
+.sug button:hover,.sug button.on{background:var(--blush)}
 .sug small{color:var(--mute)}
-.chips{text-align:center;margin:8px 0 28px}
-.chips span{color:var(--mute);font-size:14px;margin-right:6px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;margin:3px;font:14px inherit;cursor:pointer;color:var(--ink)}
-.chip:hover{border-color:var(--accent);color:var(--accent)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:20px}
+.favs{text-align:center;margin:18px 0 28px}
+.favs>span{display:block;color:var(--mute);font-size:14px;margin-bottom:10px}
+.posters{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.pst{width:104px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:var(--ink);text-align:center}
+.pst img{width:104px;height:154px;object-fit:cover;border-radius:10px;display:block;border:3px solid #fff;box-shadow:0 4px 14px #C2417A33;transition:transform .15s,box-shadow .15s,border-color .15s;background:var(--mint)}
+.pst:hover img{transform:translateY(-4px);border-color:var(--pink);box-shadow:0 8px 18px #C2417A55}
+.pst small{display:block;margin-top:6px;font-size:12px;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:20px;box-shadow:0 2px 10px #3E8A7312}
 .res{display:none}
+.top{display:flex;gap:20px;align-items:flex-start}
+.top img{width:110px;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 14px #C2417A33;display:none}
 .res h2{margin:0;font-size:26px}
 .meta{color:var(--mute);margin:2px 0 14px}
 .badge{display:inline-block;padding:8px 16px;border-radius:99px;color:#fff;font-weight:700;font-size:18px}
 .desc{margin:12px 0 0;color:var(--mute)}
-.note{margin-top:14px;font-size:13px;color:var(--mute);background:#fff7e6;border:1px solid #f3e1b5;padding:8px 12px;border-radius:10px}
+.note{margin-top:14px;font-size:13px;color:var(--ink);background:var(--blush);border:1px solid #F3C4D4;padding:8px 12px;border-radius:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-h3{margin:0 0 10px;font-size:16px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.top img{width:84px}}
+h3{margin:0 0 10px;font-size:16px;color:var(--green)}
 ul.tw{list-style:none;margin:0;padding:0}
 ul.tw li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
 ul.tw li:last-child{border:0}
-ul.tw li:hover b{color:var(--accent)}
+ul.tw li:hover b{color:var(--rose)}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
-canvas{width:100%;height:auto;border-radius:12px;background:#fffafc;display:block}
+canvas{width:100%;height:auto;border-radius:12px;background:#FFFAFB;display:block;border:1px solid var(--line)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:var(--mute)}
 .clusters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
 .cl{border-radius:14px;padding:14px;border:1px solid var(--line);background:#fff}
 .cl b{display:block;margin-bottom:2px}
 .cl small{color:var(--mute)}
-footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px;max-width:760px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -58,13 +63,14 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px}
     <input id="q" type="text" placeholder="Try &quot;Clueless&quot;, &quot;Mean Girls&quot;, &quot;Titanic&quot;…" autocomplete="off" autofocus>
     <div class="sug" id="sug"></div>
   </div>
-  <div class="chips"><span>Our favorites:</span><span id="favs"></span></div>
+  <div class="favs"><span>Our 7 favorites: tap a poster</span><div class="posters" id="favs"></div></div>
 
   <div class="card res" id="res">
-    <h2 id="rt"></h2>
+    <div class="top"><img id="rp" alt="">
+    <div><h2 id="rt"></h2>
     <div class="meta" id="rm"></div>
     <span class="badge" id="rb"></span>
-    <p class="desc" id="rd"></p>
+    <p class="desc" id="rd"></p></div></div>
     <div class="note" id="rn" style="display:none"></div>
   </div>
   <div class="grid res" id="res2">
@@ -77,16 +83,17 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px}
     <div class="clusters" id="cls"></div>
   </div>
 </main>
-<footer>Applied Machine Learning Lab project · Part 3: Clustering · Syed Ameer Hamza (23L-6034) &amp; Meher Un Nisa (23L-6001)<br>Data: The Movies Dataset (TMDB / MovieLens). Model: K-Means, K=4, 14 features (budget, revenue, runtime, year, rating, votes, popularity, genres, plot topics).</footer>
+<footer>Applied Machine Learning Lab project · Part 3: Clustering · Syed Ameer Hamza (23L-6034) &amp; Meher Un Nisa (23L-6001)<br>Data: The Movies Dataset (TMDB / MovieLens). Poster images from Wikipedia, shown for identification only; all rights belong to their owners. Model: K-Means, K=4, 14 features (budget, revenue, runtime, year, rating, votes, popularity, genres, plot topics).</footer>
 
 <script src="data.js"></script>
 <script>
 const CL=[
- {n:"Small indie romcoms",c:"#7c5cd6",d:"Lower budgets and revenue, fewer votes, and often drama-leaning. Quieter, smaller releases."},
- {n:"Family & fantasy romcoms",c:"#18a999",d:"Big-budget, high-grossing romcoms with a strong family or fantasy flavour."},
- {n:"Mainstream romcoms",c:"#e0457b",d:"The big mainstream crowd-pleasers: high budget, high revenue, mostly 2000s and later. Where most of our favorites live."},
- {n:"Musical romcoms",c:"#f08a24",d:"Every movie here is a musical. Slightly older, longer, and highly rated."}
+ {n:"Small indie romcoms",c:"#F7A8C4",t:"#1F3D34",d:"Lower budgets and revenue, fewer votes, and often drama-leaning. Quieter, smaller releases."},
+ {n:"Family & fantasy romcoms",c:"#7CCBA9",t:"#1F3D34",d:"Big-budget, high-grossing romcoms with a strong family or fantasy flavour."},
+ {n:"Mainstream romcoms",c:"#C2417A",t:"#fff",d:"The big mainstream crowd-pleasers: high budget, high revenue, mostly 2000s and later. Where most of our favorites live."},
+ {n:"Musical romcoms",c:"#2F6F5B",t:"#fff",d:"Every movie here is a musical. Slightly older, longer, and highly rated."}
 ];
+const POSTER={"Clueless":"posters/clueless.png","Mean Girls":"posters/mean-girls.png","13 Going on 30":"posters/13-going-on-30.png","10 Things I Hate About You":"posters/10-things.jpg","How to Lose a Guy in 10 Days":"posters/how-to-lose-a-guy.jpg","The House Bunny":"posters/house-bunny.jpg","A Cinderella Story":"posters/cinderella-story.jpg"};
 let D=null, ALL=[];
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
@@ -97,8 +104,8 @@ Promise.resolve(window.ROMCOM_DATA).then(d=>{if(!d)throw 0;
   d.others.forEach(m=>{m.core=false});
   ALL=d.movies.concat(d.others);
   ALL.forEach(m=>m.k=norm(m.t));
-  $("favs").innerHTML=d.movies.filter(m=>m.fav).map(m=>`<button class="chip" data-t="${m.i}">${m.t}</button>`).join("");
-  $("favs").onclick=e=>{const b=e.target.closest("button");if(b)show(D.movies[+b.dataset.t])};
+  $("favs").innerHTML=d.movies.filter(m=>m.fav).map(m=>`<button class="pst" data-t="${m.i}"><img src="${POSTER[m.t]}" alt="${m.t} poster"><small>${m.t}</small></button>`).join("");
+  $("favs").onclick=e=>{const b=e.target.closest("button");if(b){const m=D.movies[+b.dataset.t];$("q").value=m.t;show(m)}};
   $("cls").innerHTML=CL.map((c,i)=>{const p=d.profile.find(p=>p.cluster===i);
     return `<div class="cl" style="border-top:4px solid ${c.c}"><b>${c.n}</b><small>${p.count} movies in training set</small><br><small>${c.d}</small></div>`}).join("");
   $("lg").innerHTML=CL.map(c=>`<span><i class="dot" style="background:${c.c}"></i>${c.n}</span>`).join("")+`<span>★ = result</span>`;
@@ -134,7 +141,7 @@ function pick(m){$("q").value=m.t;$("sug").style.display="none";show(m)}
 
 function notFound(q){
   $("res2").style.display="none";$("res").style.display="block";
-  $("rt").textContent="No match for “"+q.trim()+"”";$("rm").textContent="";
+  $("rp").style.display="none";$("rt").textContent="No match for “"+q.trim()+"”";$("rm").textContent="";
   $("rb").style.display="none";$("rd").textContent="That title isn't in our dataset (it covers movies up to 2017). Check the spelling or try another movie.";
   $("rn").style.display="none";
 }
@@ -143,8 +150,9 @@ function show(m){
   const c=CL[m.c];
   $("res").style.display="block";$("res2").style.display="grid";
   $("rt").textContent=m.t;
+  const rp=$("rp");if(m.fav&&POSTER[m.t]){rp.src=POSTER[m.t];rp.alt=m.t+" poster";rp.style.display="block"}else rp.style.display="none";
   $("rm").textContent=`${m.y} · TMDB rating ${m.r}${m.g&&m.g.length?" · "+m.g.join(", "):""}`;
-  const b=$("rb");b.style.display="inline-block";b.textContent=`Cluster ${m.c}: ${c.n}`;b.style.background=c.c;
+  const b=$("rb");b.style.display="inline-block";b.textContent=`Cluster ${m.c}: ${c.n}`;b.style.background=c.c;b.style.color=c.t;
   $("rd").textContent=c.d;
   const n=$("rn");
   if(m.core){
@@ -170,9 +178,9 @@ function draw(sel){
   g.clearRect(0,0,W,H);
   for(const p of pts){g.globalAlpha=.45;g.fillStyle=CL[p.c].c;g.beginPath();g.arc(X(p.x),Y(p.yy),4,0,7);g.fill()}
   g.globalAlpha=1;
-  for(const p of pts) if(p.fav){g.fillStyle="#2b1d2a";g.font="11px system-ui";g.fillText(p.t,X(p.x)+6,Y(p.yy)-5)}
+  for(const p of pts) if(p.fav){g.fillStyle="#1F3D34";g.font="11px system-ui";g.fillText(p.t,X(p.x)+6,Y(p.yy)-5)}
   const sx=Math.min(Math.max(X(sel.x),pad),W-pad), sy=Math.min(Math.max(Y(sel.yy),pad),H-pad);
-  g.strokeStyle="#2b1d2a";g.lineWidth=2;g.fillStyle="#ffd23f";g.beginPath();
+  g.strokeStyle="#1F3D34";g.lineWidth=2;g.fillStyle="#FFE08A";g.beginPath();
   for(let i=0;i<10;i++){const r=i%2?7:16,a=-Math.PI/2+i*Math.PI/5;g.lineTo(sx+r*Math.cos(a),sy+r*Math.sin(a))}
   g.closePath();g.fill();g.stroke();
 }
