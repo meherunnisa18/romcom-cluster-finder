@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romcom Cluster Finder</title>
+<style>
+:root{--bg:#fff7f9;--ink:#2b1d2a;--mute:#7a6577;--card:#fff;--line:#f0d9e2;--accent:#e0457b}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{text-align:center;padding:48px 20px 20px}
+h1{margin:0 0 6px;font-size:clamp(28px,5vw,44px);letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.sub{color:var(--mute);max-width:620px;margin:0 auto}
+main{max-width:920px;margin:0 auto;padding:0 20px 60px}
+.search{position:relative;margin:24px auto 12px;max-width:620px}
+input{width:100%;padding:16px 20px;font-size:18px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;color:var(--ink)}
+input:focus{border-color:var(--accent)}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;z-index:5;box-shadow:0 8px 24px #e0457b22;display:none}
+.sug button{display:flex;justify-content:space-between;width:100%;text-align:left;padding:10px 16px;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.sug button:hover,.sug button.on{background:#fff0f5}
+.sug small{color:var(--mute)}
+.chips{text-align:center;margin:8px 0 28px}
+.chips span{color:var(--mute);font-size:14px;margin-right:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;margin:3px;font:14px inherit;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:20px}
+.res{display:none}
+.res h2{margin:0;font-size:26px}
+.meta{color:var(--mute);margin:2px 0 14px}
+.badge{display:inline-block;padding:8px 16px;border-radius:99px;color:#fff;font-weight:700;font-size:18px}
+.desc{margin:12px 0 0;color:var(--mute)}
+.note{margin-top:14px;font-size:13px;color:var(--mute);background:#fff7e6;border:1px solid #f3e1b5;padding:8px 12px;border-radius:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+h3{margin:0 0 10px;font-size:16px}
+ul.tw{list-style:none;margin:0;padding:0}
+ul.tw li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+ul.tw li:last-child{border:0}
+ul.tw li:hover b{color:var(--accent)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+canvas{width:100%;height:auto;border-radius:12px;background:#fffafc;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:10px;color:var(--mute)}
+.clusters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.cl{border-radius:14px;padding:14px;border:1px solid var(--line);background:#fff}
+.cl b{display:block;margin-bottom:2px}
+.cl small{color:var(--mute)}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Romcom <span>Cluster</span> Finder</h1>
+  <p class="sub">Type a movie and our K-Means clustering model (trained on 444 romantic comedies) tells you which group it belongs to.</p>
+</header>
+<main>
+  <div class="search">
+    <input id="q" type="text" placeholder="Try &quot;Clueless&quot;, &quot;Mean Girls&quot;, &quot;Titanic&quot;…" autocomplete="off" autofocus>
+    <div class="sug" id="sug"></div>
+  </div>
+  <div class="chips"><span>Our favorites:</span><span id="favs"></span></div>
+
+  <div class="card res" id="res">
+    <h2 id="rt"></h2>
+    <div class="meta" id="rm"></div>
+    <span class="badge" id="rb"></span>
+    <p class="desc" id="rd"></p>
+    <div class="note" id="rn" style="display:none"></div>
+  </div>
+  <div class="grid res" id="res2">
+    <div class="card"><h3>Closest movies ("movie twins")</h3><ul class="tw" id="tw"></ul></div>
+    <div class="card"><h3>Cluster map</h3><canvas id="map" width="560" height="420"></canvas><div class="legend" id="lg"></div></div>
+  </div>
+
+  <div class="card">
+    <h3>The 4 clusters</h3>
+    <div class="clusters" id="cls"></div>
+  </div>
+</main>
+<footer>Applied Machine Learning Lab project · Part 3: Clustering · Syed Ameer Hamza (23L-6034) &amp; Meher Un Nisa (23L-6001)<br>Data: The Movies Dataset (TMDB / MovieLens). Model: K-Means, K=4, 14 features (budget, revenue, runtime, year, rating, votes, popularity, genres, plot topics).</footer>
+
+<script src="data.js"></script>
+<script>
+const CL=[
+ {n:"Small indie romcoms",c:"#7c5cd6",d:"Lower budgets and revenue, fewer votes, and often drama-leaning. Quieter, smaller releases."},
+ {n:"Family & fantasy romcoms",c:"#18a999",d:"Big-budget, high-grossing romcoms with a strong family or fantasy flavour."},
+ {n:"Mainstream romcoms",c:"#e0457b",d:"The big mainstream crowd-pleasers: high budget, high revenue, mostly 2000s and later. Where most of our favorites live."},
+ {n:"Musical romcoms",c:"#f08a24",d:"Every movie here is a musical. Slightly older, longer, and highly rated."}
+];
+let D=null, ALL=[];
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();
+
+Promise.resolve(window.ROMCOM_DATA).then(d=>{if(!d)throw 0;
+  D=d;
+  d.movies.forEach((m,i)=>{m.core=true;m.i=i});
+  d.others.forEach(m=>{m.core=false});
+  ALL=d.movies.concat(d.others);
+  ALL.forEach(m=>m.k=norm(m.t));
+  $("favs").innerHTML=d.movies.filter(m=>m.fav).map(m=>`<button class="chip" data-t="${m.i}">${m.t}</button>`).join("");
+  $("favs").onclick=e=>{const b=e.target.closest("button");if(b)show(D.movies[+b.dataset.t])};
+  $("cls").innerHTML=CL.map((c,i)=>{const p=d.profile.find(p=>p.cluster===i);
+    return `<div class="cl" style="border-top:4px solid ${c.c}"><b>${c.n}</b><small>${p.count} movies in training set</small><br><small>${c.d}</small></div>`}).join("");
+  $("lg").innerHTML=CL.map(c=>`<span><i class="dot" style="background:${c.c}"></i>${c.n}</span>`).join("")+`<span>★ = result</span>`;
+}).catch(()=>{$("res").style.display="block";$("rt").textContent="Could not load the movie data";$("rb").style.display="none";$("rd").textContent="Make sure data.js is in the same folder as index.html."});
+
+function search(q){
+  q=norm(q); if(!q||!ALL.length) return [];
+  const ex=[],st=[],has=[];
+  for(const m of ALL){
+    if(m.k===q) ex.push(m); else if(m.k.startsWith(q)) st.push(m); else if(m.k.includes(q)) has.push(m);
+  }
+  const rank=(a,b)=>(b.core-a.core)||((b.fav||0)-(a.fav||0))||(b.r-a.r);
+  return ex.sort(rank).concat(st.sort(rank),has.sort(rank)).slice(0,8);
+}
+let cur=[],sel=-1;
+function renderSug(){
+  const s=$("sug");
+  if(!cur.length){s.style.display="none";return}
+  s.innerHTML=cur.map((m,i)=>`<button data-i="${i}" class="${i===sel?"on":""}"><span>${m.t}</span><small>${m.y}${m.core?" · in training set":""}</small></button>`).join("");
+  s.style.display="block";
+}
+$("q").addEventListener("input",e=>{cur=search(e.target.value);sel=-1;renderSug()});
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"){sel=Math.min(sel+1,cur.length-1);renderSug();e.preventDefault()}
+  else if(e.key==="ArrowUp"){sel=Math.max(sel-1,0);renderSug();e.preventDefault()}
+  else if(e.key==="Enter"){const m=cur[Math.max(sel,0)];
+    if(m) pick(m); else if(e.target.value.trim()) notFound(e.target.value)}
+  else if(e.key==="Escape"){$("sug").style.display="none"}
+});
+$("sug").addEventListener("mousedown",e=>{const b=e.target.closest("button");if(b)pick(cur[+b.dataset.i])});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))$("sug").style.display="none"});
+function pick(m){$("q").value=m.t;$("sug").style.display="none";show(m)}
+
+function notFound(q){
+  $("res2").style.display="none";$("res").style.display="block";
+  $("rt").textContent="No match for “"+q.trim()+"”";$("rm").textContent="";
+  $("rb").style.display="none";$("rd").textContent="That title isn't in our dataset (it covers movies up to 2017). Check the spelling or try another movie.";
+  $("rn").style.display="none";
+}
+
+function show(m){
+  const c=CL[m.c];
+  $("res").style.display="block";$("res2").style.display="grid";
+  $("rt").textContent=m.t;
+  $("rm").textContent=`${m.y} · TMDB rating ${m.r}${m.g&&m.g.length?" · "+m.g.join(", "):""}`;
+  const b=$("rb");b.style.display="inline-block";b.textContent=`Cluster ${m.c}: ${c.n}`;b.style.background=c.c;
+  $("rd").textContent=c.d;
+  const n=$("rn");
+  if(m.core){
+    n.style.display=m.d===-1?"block":"none";
+    if(m.d===-1) n.textContent="DBSCAN also flags this one as an unusual romcom (noise point) that doesn't fit neatly into any dense group.";
+  } else {
+    n.style.display="block";
+    n.textContent="This movie wasn't one of the 444 romcoms the model was trained on, so it was assigned to the nearest cluster centre by the trained model (K-Means predict). It may not be a romcom at all.";
+  }
+  $("tw").innerHTML=m.tw.map(j=>{const t=D.movies[j];
+    return `<li data-j="${j}"><span><i class="dot" style="background:${CL[t.c].c}"></i><b>${t.t}</b></span><small>${t.y}</small></li>`}).join("");
+  $("tw").onclick=e=>{const li=e.target.closest("li");if(li){const t=D.movies[+li.dataset.j];$("q").value=t.t;show(t)}};
+  draw(m);
+  window.scrollTo({top:$("res").offsetTop-20,behavior:"smooth"});
+}
+
+function draw(sel){
+  const cv=$("map"),g=cv.getContext("2d"),W=cv.width,H=cv.height,pad=20;
+  const pts=D.movies;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.yy);y1=Math.max(y1,p.yy)}
+  const X=v=>pad+(v-x0)/(x1-x0)*(W-2*pad), Y=v=>H-pad-(v-y0)/(y1-y0)*(H-2*pad);
+  g.clearRect(0,0,W,H);
+  for(const p of pts){g.globalAlpha=.45;g.fillStyle=CL[p.c].c;g.beginPath();g.arc(X(p.x),Y(p.yy),4,0,7);g.fill()}
+  g.globalAlpha=1;
+  for(const p of pts) if(p.fav){g.fillStyle="#2b1d2a";g.font="11px system-ui";g.fillText(p.t,X(p.x)+6,Y(p.yy)-5)}
+  const sx=Math.min(Math.max(X(sel.x),pad),W-pad), sy=Math.min(Math.max(Y(sel.yy),pad),H-pad);
+  g.strokeStyle="#2b1d2a";g.lineWidth=2;g.fillStyle="#ffd23f";g.beginPath();
+  for(let i=0;i<10;i++){const r=i%2?7:16,a=-Math.PI/2+i*Math.PI/5;g.lineTo(sx+r*Math.cos(a),sy+r*Math.sin(a))}
+  g.closePath();g.fill();g.stroke();
+}
+</script>
+</body>
+</html>
